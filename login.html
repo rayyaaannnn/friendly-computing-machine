@@ -420,7 +420,8 @@
             const origHTML = loginBtn ? loginBtn.innerHTML : '';
             if (loginBtn) { loginBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Signing in...'; loginBtn.disabled = true; }
 
-            fetch('http://localhost:8000/api/auth/login', {
+            const authApi = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000/api' : '/backend-php/api';
+            fetch(`${authApi}/auth/login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ email: username, password, role })
@@ -607,7 +608,8 @@
             errDiv.style.display = 'none';
 
             // Call backend to send OTP
-            fetch('http://localhost:8000/api/auth/forgot-password', {
+            const authApi = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000/api' : '/backend-php/api';
+            fetch(`${authApi}/auth/forgot-password`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ identifier })
@@ -637,7 +639,8 @@
             document.getElementById('fp-step2-error').style.display = 'none';
             document.getElementById('fp-otp').value = '';
             const identifier = document.getElementById('fp-identifier').value.trim();
-            fetch('http://localhost:8000/api/auth/forgot-password', {
+            const authApi = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000/api' : '/backend-php/api';
+            fetch(`${authApi}/auth/forgot-password`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ identifier })
@@ -675,7 +678,8 @@
                 return;
             }
 
-            fetch('http://localhost:8000/api/auth/verify-otp', {
+            const authApi = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000/api' : '/backend-php/api';
+            fetch(`${authApi}/auth/verify-otp`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ identifier, otp: entered })
@@ -715,7 +719,8 @@
             }
             errDiv.style.display = 'none';
 
-            fetch('http://localhost:8000/api/auth/reset-password', {
+            const authApi = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000/api' : '/backend-php/api';
+            fetch(`${authApi}/auth/reset-password`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ identifier, new_password: pwd })

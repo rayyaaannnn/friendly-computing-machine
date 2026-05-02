@@ -82,7 +82,8 @@ async function submitPrimaryMembership() {
     }
 
     try {
-        const base = (typeof API_BASE !== 'undefined') ? API_BASE : 'http://localhost:8000/api';
+        const fallbackBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000/api' : '/backend-php/api';
+        const base = (typeof API_BASE !== 'undefined') ? API_BASE : fallbackBase;
         const res = await fetch(base + '/members/apply', {
             method: 'POST', body: fd
         });
@@ -454,7 +455,8 @@ async function submitStudentMembership() {
     if (payEl && payEl.files[0]) fd.append('payment_proof', payEl.files[0]);
 
     try {
-        const base = (typeof API_BASE !== 'undefined') ? API_BASE : 'http://localhost:8000/api';
+        const fallbackBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000/api' : '/backend-php/api';
+        const base = (typeof API_BASE !== 'undefined') ? API_BASE : fallbackBase;
         const res = await fetch(base + '/students/apply', { method: 'POST', body: fd });
         const json = await res.json();
         if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = 'Submit Application'; }

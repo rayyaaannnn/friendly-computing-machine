@@ -1110,7 +1110,8 @@
     <script>
         /* ── Live Stats from Backend ── */
         (function fetchLiveStats() {
-            fetch('http://localhost:8000/api/health', { signal: AbortSignal.timeout(4000) })
+            const healthApi = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000/api/health' : '/backend-php/api/health';
+            fetch(healthApi, { signal: AbortSignal.timeout(4000) })
             .then(r => r.json())
             .then(data => {
                 if (!data || !data.collections) return;

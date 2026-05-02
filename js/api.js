@@ -4,7 +4,15 @@
 //  To switch backend: localStorage.setItem('aisu_api_base', 'http://localhost:8000/api')
 // ============================================================
 
-const API_BASE = localStorage.getItem('aisu_api_base') || 'http://localhost:8000/api';
+const getApiBase = () => {
+    const override = localStorage.getItem('aisu_api_base');
+    if (override) return override;
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        return 'http://localhost:8000/api';
+    }
+    return '/backend-php/api';
+};
+const API_BASE = getApiBase();
 
 // ── Token helpers ────────────────────────────────────────────
 function getToken()  { return localStorage.getItem('aisu_token'); }

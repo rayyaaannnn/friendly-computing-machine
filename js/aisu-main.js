@@ -382,7 +382,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const fd = new FormData(internshipForm);
             try {
-                const API_BASE = localStorage.getItem('aisu_api') || 'http://localhost:8000/api';
+                const fallbackBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000/api' : '/backend-php/api';
+                const API_BASE = localStorage.getItem('aisu_api') || fallbackBase;
                 const resp = await fetch(API_BASE + '/internship/apply', { method: 'POST', body: fd });
                 const result = await resp.json();
                 btn.disabled = false; btn.innerHTML = origHTML;
@@ -411,7 +412,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const fd = new FormData(affiliationForm);
             try {
-                const API_BASE = localStorage.getItem('aisu_api') || 'http://localhost:8000/api';
+                const fallbackBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000/api' : '/backend-php/api';
+                const API_BASE = localStorage.getItem('aisu_api') || fallbackBase;
                 const resp = await fetch(API_BASE + '/affiliation/apply', { method: 'POST', body: fd });
                 const result = await resp.json();
                 btn.disabled = false; btn.innerHTML = origHTML;
