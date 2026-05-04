@@ -966,7 +966,7 @@
 
                         <button type="button" class="btn btn-outline-secondary" onclick="prevStep()"><i class="bi bi-arrow-left me-1"></i> Back</button>
 
-                        <button type="button" class="btn-primary-custom py-3 px-5" onclick="submitPrimaryMembership()">
+                        <button type="button" id="pm-submit-btn" class="btn-primary-custom py-3 px-5" onclick="submitPrimaryMembership()">
 
                             <i class="bi bi-send-fill me-2"></i>Submit and generate application
 
@@ -1070,7 +1070,7 @@
 
                 <div class="row">
 
-                    <div class="col-md-6 text-center text-md-start">&copy; 2024 <a href="index.html" style="color:var(--primary);text-decoration:none;">AISU4India</a>. All Rights Reserved.</div>
+                    <div class="col-md-6 text-center text-md-start">&copy; 2024 <a href="index.html" style="color:var(--primary);text-decoration:none;">FIYA</a>. All Rights Reserved.</div>
 
                     <div class="col-md-6 text-center text-md-end">All India Students Union &ndash; Arise • Awake • Empower</div>
 
@@ -1103,9 +1103,16 @@
         // Step indicator management
 
         document.querySelectorAll('.step-indicator-item').forEach((el, i) => {
-
-            el.addEventListener('click', () => { if (i + 1 < currentStep) goToStep(i + 1); });
-
+            el.addEventListener('click', () => {
+                const targetStep = i + 1;
+                if (targetStep < currentStep) {
+                    goToStep(targetStep);
+                    return;
+                }
+                if (targetStep === currentStep + 1 && validateStep(currentStep)) {
+                    goToStep(targetStep);
+                }
+            });
         });
 
         // Auto-calculate age from DOB

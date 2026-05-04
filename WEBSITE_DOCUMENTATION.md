@@ -980,6 +980,18 @@ DELETE /press/:id               - Delete press release (Admin)
 }
 ```
 
+#### newsletter_subscriptions.json
+```json
+{
+  "_id": "subscription-id",
+  "email": "subscriber@example.com",
+  "name": "Subscriber Name",
+  "source": "/press.html",
+  "status": "subscribed",
+  "created_at": "2026-05-01T12:00:00Z"
+}
+```
+
 ---
 
 ## 8. Deployment Guide <a name="deployment"></a>

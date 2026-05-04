@@ -333,7 +333,7 @@
                     <div class="section-divider mx-auto"></div>
                     <p class="text-muted mt-3 mb-4">Subscribe to receive organizational announcements, new competition launches, events, and important news directly in your inbox.</p>
                     <div class="p-4 rounded-4 bg-white shadow-sm">
-                        <form class="d-flex gap-2" id="subscribeForm" onsubmit="handleSubscribe(event)">
+                        <form class="d-flex gap-2 newsletter-form" id="subscribeForm">
                             <input type="email" class="form-control" placeholder="Enter your email address" required>
                             <button type="submit" class="btn-primary-custom" style="white-space:nowrap; padding:10px 20px;">Subscribe</button>
                         </form>
@@ -398,7 +398,7 @@
             <div class="container">
                 <div class="row">
                     <div class="col-md-6 text-center text-md-start">&copy; 2026 <a href="index.html"
-                            style="color:var(--primary); text-decoration:none;">AISU4India</a>. All Rights Reserved.
+                            style="color:var(--primary); text-decoration:none;">FIYA</a>. All Rights Reserved.
                     </div>
                     <div class="col-md-6 text-center text-md-end">All India Students Union – Arise • Awake • Empower
                     </div>
@@ -438,13 +438,6 @@
                 else item.style.display = 'none';
             });
             document.getElementById('noResults').style.display = visible === 0 ? 'block' : 'none';
-        }
-        function handleSubscribe(e) {
-            e.preventDefault();
-            const btn = e.target.querySelector('button');
-            btn.innerHTML = '✓ Subscribed!';
-            btn.style.background = 'linear-gradient(135deg,#22c55e,#16a34a)';
-            setTimeout(() => { btn.innerHTML = 'Subscribe'; btn.style.background = ''; e.target.reset(); }, 3000);
         }
     </script>
 </body>

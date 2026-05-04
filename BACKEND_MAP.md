@@ -16,6 +16,7 @@
 | `internship.html` | `routes/internship.php` | `/api/internship` | Internship applications & status |
 | `innovations.html` | `routes/icell.php` | `/api/icell` | Innovation Cell proposals & reviews |
 | `affiliation.html` | `routes/affiliation.php` | `/api/affiliation` | Organization affiliation requests |
+| Footer newsletter / `press.html` | `routes/newsletter.php` | `/api/newsletter` | Newsletter subscription storage |
 | `cert-verify.html` | `routes/certs.php` | `/api/certs` | Certificate verification by cert number |
 | `login.html` | `routes/auth.php` | `/api/auth` | Login, register, JWT tokens, password change |
 | `team.html` | `routes/members.php` | `/api/members/directory` | Public team directory (approved members) |

@@ -100,6 +100,7 @@ $routes = [
     '/api/competitions'   => 'routes/competition.php',
     '/api/icell'          => 'routes/icell.php',
     '/api/quiz'           => 'routes/quiz.php',
+    '/api/newsletter'     => 'routes/newsletter.php',
     '/api/cert-templates' => 'routes/cert_templates.php',
     '/api/rbac'           => 'routes/rbac.php',
 ];

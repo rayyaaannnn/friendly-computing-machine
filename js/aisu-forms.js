@@ -71,7 +71,9 @@ async function submitPrimaryMembership() {
 
     // Collect justify answers
     const justify = {};
-    document.querySelectorAll('[name^="justify-"]').forEach(el => { justify[el.name] = el.value; });
+    document.querySelectorAll('#step-5 textarea').forEach((el, idx) => {
+        justify[`question_${idx + 1}`] = el.value.trim();
+    });
     fd.append('justify_answers', JSON.stringify(justify));
 
     // File uploads
@@ -451,7 +453,7 @@ async function submitStudentMembership() {
         heard_about: gv('sm-heard'), mode_of_submission: gv('sm-mode'),
     };
     for (const [k, v] of Object.entries(fields)) fd.append(k, v);
-    const payEl = document.getElementById('sm-payment');
+    const payEl = document.getElementById('sm-payment-proof');
     if (payEl && payEl.files[0]) fd.append('payment_proof', payEl.files[0]);
 
     try {

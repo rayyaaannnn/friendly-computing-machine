@@ -9,13 +9,33 @@
 $path   = $GLOBALS['SUB_PATH'];
 $method = $GLOBALS['METHOD'];
 
-// ── Seed default admin on first load ─────────────────────────
+// ── Seed default test users on first load ───────────────────────
 if (!DB::findOne('users', 'email', 'admin@aisu4india.in')) {
     DB::insert('users', [
         'name'     => 'National Admin',
         'email'    => 'admin@aisu4india.in',
         'password' => hash_password('Admin@AISU2024'),
         'role'     => 'national',
+        'state'    => 'ALL',
+        'status'   => 'active',
+    ]);
+}
+if (!DB::findOne('users', 'email', 'student@aisu4india.in')) {
+    DB::insert('users', [
+        'name'     => 'Test Student',
+        'email'    => 'student@aisu4india.in',
+        'password' => hash_password('Student@AISU2024'),
+        'role'     => 'student',
+        'state'    => 'ALL',
+        'status'   => 'active',
+    ]);
+}
+if (!DB::findOne('users', 'email', 'user@aisu4india.in')) {
+    DB::insert('users', [
+        'name'     => 'Test User',
+        'email'    => 'user@aisu4india.in',
+        'password' => hash_password('User@AISU2024'),
+        'role'     => 'user',
         'state'    => 'ALL',
         'status'   => 'active',
     ]);

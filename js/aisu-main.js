@@ -432,11 +432,57 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* ─── NEWSLETTER FORM ─── */
     document.querySelectorAll('.newsletter-form').forEach(form => {
-        form.addEventListener('submit', function (e) {
+        form.addEventListener('submit', async function (e) {
             e.preventDefault();
-            const btn = form.querySelector('button');
-            btn.textContent    = '✓ Subscribed!';
-            btn.style.background = '#22c55e';
+            const emailInput = form.querySelector('input[type="email"]');
+            const email = emailInput?.value.trim() || '';
+            const btn = form.querySelector('button[type="submit"]');
+            if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+                if (typeof showToast === 'function') showToast('Please enter a valid email address.', 'error');
+                else alert('Please enter a valid email address.');
+                return;
+            }
+
+            const origHTML = btn ? btn.innerHTML : 'Subscribe';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Subscribing...';
+            }
+
+            const fallbackBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:8000/api' : '/backend-php/api';
+            const apiBase = (typeof API_BASE !== 'undefined') ? API_BASE : fallbackBase;
+
+            try {
+                const resp = await fetch(apiBase + '/newsletter/subscribe', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, source: window.location.pathname })
+                });
+                const result = await resp.json();
+                if (result.success) {
+                    if (btn) {
+                        btn.innerHTML = '✓ Subscribed!';
+                        btn.style.background = 'linear-gradient(135deg,#22c55e,#16a34a)';
+                    }
+                    if (typeof showToast === 'function') showToast(result.message || 'Subscribed successfully!', 'success');
+                    form.reset();
+                    setTimeout(() => {
+                        if (btn) {
+                            btn.innerHTML = origHTML;
+                            btn.style.background = '';
+                            btn.disabled = false;
+                        }
+                    }, 3000);
+                } else {
+                    if (typeof showToast === 'function') showToast(result.message || 'Subscription failed.', 'error');
+                    else alert(result.message || 'Subscription failed.');
+                    if (btn) { btn.disabled = false; btn.innerHTML = origHTML; }
+                }
+            } catch (err) {
+                if (typeof showToast === 'function') showToast('Unable to save subscription. Is the backend running?', 'error');
+                else alert('Unable to save subscription. Is the backend running?');
+                if (btn) { btn.disabled = false; btn.innerHTML = origHTML; }
+            }
         });
     });
 
@@ -510,8 +556,77 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    /* ─── LOAD REACH DATA FROM CSV ─── */
+    async function loadReachData() {
+        try {
+            const response = await fetch('reach_data.csv?' + Date.now()); // Cache busting
+            if (!response.ok) {
+                console.warn('CSV file not found, using default values');
+                return;
+            }
+            const csvText = await response.text();
+            const lines = csvText.trim().split('\n');
+            const data = {};
+            
+            lines.forEach(line => {
+                const [key, value] = line.split(',');
+                if (key && value) {
+                    data[key.trim()] = parseInt(value.trim(), 10);
+                }
+            });
+            
+            // Update data-target attributes based on labels
+            document.querySelectorAll('[data-target]').forEach(el => {
+                const labelEl = el.parentElement.querySelector('.stat-label') || el.nextElementSibling;
+                if (labelEl && labelEl.textContent) {
+                    const label = labelEl.textContent.trim();
+                    if (data[label] !== undefined) {
+                        const newTarget = data[label];
+                        const currentTarget = parseInt(el.getAttribute('data-target'), 10);
+                        if (newTarget !== currentTarget) {
+                            el.setAttribute('data-target', newTarget);
+                            // Animate from current displayed value to new value
+                            const currentValue = parseInt(el.textContent.replace(/[^\d]/g, ''), 10) || 0;
+                            animateCounter(el, currentValue, newTarget);
+                        }
+                    }
+                }
+            });
+        } catch (error) {
+            console.error('Error loading CSV:', error);
+        }
+    }
+
+    // Separate animation function for smooth updates
+    function animateCounter(el, from, to) {
+        const suffix = el.dataset.suffix || '';
+        const steps = 30;
+        const duration = 1500;
+        const increment = (to - from) / steps;
+        let current = from;
+        let step = 0;
+        
+        function fmt(n) {
+            if (to >= 1000) {
+                var k = Math.floor(n / 1000);
+                return (k > 0 ? k + 'K+' : Math.floor(n).toString());
+            }
+            return Math.floor(n).toString() + suffix;
+        }
+        
+        const timer = setInterval(() => {
+            step++;
+            current = Math.min(from + increment * step, to);
+            el.textContent = fmt(current);
+            if (step >= steps) {
+                clearInterval(timer);
+                el.textContent = fmt(to);
+            }
+        }, Math.floor(duration / steps));
+    }
+
     /* ─── ANIMATED STAT COUNTER ─── */
-    var statEls = document.querySelectorAll('.stat-num[data-target]');
+    var statEls = document.querySelectorAll('[data-target]');
 
     function runCounter(el) {
         var target    = parseInt(el.getAttribute('data-target'), 10);
@@ -541,19 +656,25 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     if (statEls.length) {
-        if ('IntersectionObserver' in window) {
-            var statObs = new IntersectionObserver(function (entries) {
-                entries.forEach(function (entry) {
-                    if (entry.isIntersecting) {
-                        runCounter(entry.target);
-                        statObs.unobserve(entry.target);
-                    }
-                });
-            }, { threshold: 0.4 });
-            statEls.forEach(function (el) { statObs.observe(el); });
-        } else {
-            statEls.forEach(function (el) { runCounter(el); });
-        }
+        // Load data from CSV first, then set up periodic updates
+        loadReachData().then(() => {
+            // Set up periodic data reloading (every 5 minutes)
+            setInterval(loadReachData, 5 * 60 * 1000);
+            
+            if ('IntersectionObserver' in window) {
+                var statObs = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) {
+                            runCounter(entry.target);
+                            statObs.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.4 });
+                statEls.forEach(function (el) { statObs.observe(el); });
+            } else {
+                statEls.forEach(function (el) { runCounter(el); });
+            }
+        });
     }
 
 }); // end DOMContentLoaded
